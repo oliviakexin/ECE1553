@@ -59,12 +59,12 @@ Training writes the best checkpoint, evaluation metrics and plots to `outputs/re
 
 The saved CNN correctly classified **973 of 1,342 test images**. Averaging the logits from an image and its horizontal mirror improved validation accuracy from 70.72% to 71.68%, so we used both views for the primary test evaluation.
 
-| CNN test metric | Score |
-|---|---:|
-| Top-1 accuracy, single view | 70.42% |
-| Top-1 accuracy, two views | 72.50% |
-| Top-5 accuracy, two views | 89.20% |
-| Macro F1, two views | 0.7032 |
+| Test Metric | Custom CNN Score | ResNet-18 Score |
+|---|---:|---:|
+| Top-1 Accuracy, Single View | 70.42% | 94.71% |
+| Top-1 Accuracy, Two Views | 72.50% | - |
+| Top-5 Accuracy | 89.20% (Two Views) | 98.63% (Single View)|
+| Macro F1 | 0.7032 (Two Views) | 0.9448 (Single View)|
 
 [Full metrics](cnn_baseline_70_15_15/test_metrics.json) · [Learning curves](cnn_baseline_70_15_15/figures/learning_curves.png) · [Per-class scores](cnn_baseline_70_15_15/per_class.csv) · [Common errors](cnn_baseline_70_15_15/figures/classification_errors.png)
 
