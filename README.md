@@ -12,7 +12,7 @@ Can a compact convolutional network trained from scratch recognize Pokémon as w
 |---|---|---|
 | Approach | Four convolutional blocks trained from scratch | Fine-tune an ImageNet-pretrained residual network |
 | RGB input | 64 × 64 | 224 × 224 |
-| Entry point | [Jupyter notebook](Pokemon_CNN_Baseline.ipynb) | [Training script](train_resnet18.py) |
+| Entry point | [Jupyter notebook](Pokemon_CNN_Baseline.ipynb) | [Training script](ResNet_70_15_15/train_resnet18.py) |
 | Checkpoint | [Included in this repository](cnn_baseline_70_15_15/best_cnn.pt) | Created during training |
 | Detailed guide | [CNN experiments and figures](README_cnn.md) | [ResNet-18 options and ablations](README_resnet18.md) |
 
@@ -23,7 +23,7 @@ Use a Python environment with Python 3.10 or newer. Run the following commands i
 ```bash
 git clone https://github.com/oliviakexin/ECE1553.git
 cd ECE1553
-python -m pip install -r requirements.txt jupyterlab
+python -m pip install -r ResNet_70_15_15/requirements.txt jupyterlab
 ```
 
 ## Try the saved CNN
@@ -32,47 +32,38 @@ You only need an image to make a prediction. The training dataset is optional fo
 
 1. Run `python -m jupyterlab` and open [Pokemon_CNN_Baseline.ipynb](Pokemon_CNN_Baseline.ipynb).
 2. Run the first two **code** cells to load the imports, model definition and preprocessing functions.
-3. In section 6, replace the example starting at `example = ROOT` and everything below it in that cell with the following line. Keep the function definitions above it.
+3. Run the first code cell in section 6, then use a new cell to obtain the top five predictions.
 
 ```python
 classify(Path("my_pokemon.png"))
 ```
 
-Run the edited cell to see the five highest-scoring classes. The classifier always selects from its 150 known labels, even for an unfamiliar image.
-
 ### Retrain the CNN
 
-Place the extracted `pokemon2/` directory in the repository or alongside it. Each class needs its own subdirectory, such as `pokemon2/Abra/`. Set `ROOT` if your dataset is elsewhere. Change `OUT` to `Path("outputs/cnn")` before running all cells to preserve the [recorded experiment](cnn_baseline_70_15_15/).
+The [notebook](Pokemon_CNN_Baseline.ipynb) uses KaggleHub to retrieve the data. For a local copy, set `ROOT` to the extracted `PokemonData` directory. Change `OUT` to `Path("outputs/cnn")` to preserve the recorded run and execute all cells. Seed 1214 controls initialization, shuffling and augmentation.
 
 ## Train ResNet-18
 
-The training script downloads [Pokémon Classification on Kaggle](https://www.kaggle.com/datasets/lantian773030/pokemonclassification) through KaggleHub and loads the image assignments in [splits.json](splits.json). For a local copy, append `--data_dir /path/to/PokemonData` to the training command. The files must match the paths in the split.
+The training script downloads [Pokémon Classification on Kaggle](https://www.kaggle.com/datasets/lantian773030/pokemonclassification) through KaggleHub and loads the image assignments in [splits.json](ResNet_70_15_15/splits.json). For a local copy, append `--data_dir /path/to/PokemonData` to the training command. The files must match the paths in the split.
 
 ```bash
-python train_resnet18.py
-python predict.py my_pokemon.png --checkpoint outputs/resnet18/best_model.pt
+python ResNet_70_15_15/train_resnet18.py --split_file ResNet_70_15_15/splits.json
+python ResNet_70_15_15/predict.py my_pokemon.png --checkpoint outputs/resnet18/best_model.pt
 ```
 
-Training writes the best checkpoint, evaluation metrics and plots to `outputs/resnet18/`. The [prediction script](predict.py) expects a ResNet checkpoint. Use the notebook for the custom CNN.
+Training writes the best checkpoint, evaluation metrics and plots to `outputs/resnet18/`. The [prediction script](ResNet_70_15_15/predict.py) expects a ResNet checkpoint. Use the notebook for the custom CNN.
 
 ## Results and comparability
 
-The saved CNN correctly classified **973 of 1,342 test images**. Averaging the logits from an image and its horizontal mirror improved validation accuracy from 70.72% to 71.68%, so we used both views for the primary test evaluation.
+Both classifiers use the same [70/15/15 split](ResNet_70_15_15/splits.json) and a single view per test image. We verified every [CNN assignment](cnn_baseline_70_15_15/split.csv) against the ResNet-18 manifest. The split was generated with seed 42 and contains 4,762 training, 1,020 validation and 1,021 test images.
 
-| Test Metric | Custom CNN Score | ResNet-18 Score |
+| Test metric | Custom CNN | ResNet-18 |
 |---|---:|---:|
-| Top-1 Accuracy, Single View | 70.42% | 94.71% |
-| Top-1 Accuracy, Two Views | 72.50% | - |
-| Top-5 Accuracy | 89.20% (Two Views) | 98.63% (Single View)|
-| Macro F1 | 0.7032 (Two Views) | 0.9448 (Single View)|
+| Top-1 accuracy | 71.99% | 94.71% |
+| Top-5 accuracy | 90.79% | 98.63% |
+| Macro F1 | 0.7072 | 0.9448 |
+| Correct predictions | 735 / 1,021 | 967 / 1,021 |
 
-[Full metrics](cnn_baseline_70_15_15/test_metrics.json) · [Learning curves](cnn_baseline_70_15_15/figures/learning_curves.png) · [Per-class scores](cnn_baseline_70_15_15/per_class.csv) · [Common errors](cnn_baseline_70_15_15/figures/classification_errors.png)
+ResNet-18 correctly classified 232 more test images, a gap of 22.72 percentage points. This comparison measures the complete training pipelines. Architecture, pretraining, input resolution and augmentation all differ, so the gap cannot be attributed to any one factor.
 
-**The two experiments use different images.** Both use stratified 70/15/15 splits, but the CNN notebook creates its own split after deduplicating preprocessed inputs. The ResNet pipeline uses a separate manifest based on file-level deduplication.
-
-| Image assignments | Seed | Train | Validation | Test | Total |
-|---|---:|---:|---:|---:|---:|
-| [Custom CNN](cnn_baseline_70_15_15/split.csv) | 1553 | 6,264 | 1,342 | 1,342 | 8,948 |
-| [ResNet-18](splits.json) | 42 | 4,762 | 1,020 | 1,021 | 6,803 |
-
-ResNet-18 test metrics are pending. To measure the effect of model choice, train both models on the same image assignments and evaluate them with the same inference rule.
+[CNN metrics](cnn_baseline_70_15_15/test_metrics.json) · [CNN learning curves](cnn_baseline_70_15_15/figures/learning_curves.png) · [CNN per-class scores](cnn_baseline_70_15_15/per_class.csv) · [ResNet-18 results](ResNet18_Results/)
