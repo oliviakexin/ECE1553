@@ -1,0 +1,24 @@
+{
+  "training_seed": 1214,
+  "split_seed": 42,
+  "manifest_sha256": "49ef8290f46e97d3edc3fbaae96522ac8aea5481aa4db365694d03c9a08062fb",
+  "dataset": "lantian773030/pokemonclassification",
+  "dataset_version": 1,
+  "epochs": 20,
+  "selected_epoch": 18,
+  "validation_top1": 0.7313725352287292,
+  "train": 4762,
+  "val": 1020,
+  "test": 1021,
+  "views": 1,
+  "correct": 735,
+  "top5_correct": 927,
+  "device": "cpu",
+  "python": "3.12.14",
+  "packages": {
+    "torch": "2.15.0",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2",
+    "Pillow": "13.0.0"
+  }
+}
