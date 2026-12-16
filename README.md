@@ -8,13 +8,13 @@ Can a compact convolutional network trained from scratch recognize Pokémon as w
 
 ## Models
 
-| | CNN baseline (64 × 64) | ResNet-18 |
+| | CNN Baseline (64 × 64) | ResNet-18 |
 |---|---|---|
 | Approach | Four convolutional blocks trained from scratch | Fine-tune an ImageNet-pretrained residual network |
-| RGB input | 64 × 64 | 224 × 224 |
-| Entry point | [Jupyter notebook](Pokemon_CNN_Baseline.ipynb) | [Training script](ResNet_70_15_15/train_resnet18.py) |
+| RGB Input | 64 × 64 | 224 × 224 |
+| Entry Point | [Jupyter notebook](Pokemon_CNN_Baseline.ipynb) | [Training script](ResNet_70_15_15/train_resnet18.py) |
 | Checkpoint | [Included in this repository](cnn_baseline_70_15_15/best_cnn.pt) | Created during training |
-| Detailed guide | [CNN experiments and figures](README_cnn.md) | [ResNet-18 options and ablations](README_resnet18.md) |
+| Detailed Guide | [CNN experiments and figures](README_cnn.md) | [ResNet-18 options and ablations](README_resnet18.md) |
 
 ## Setup
 
@@ -26,7 +26,7 @@ cd ECE1553
 python -m pip install -r ResNet_70_15_15/requirements.txt jupyterlab
 ```
 
-## Try the saved CNN
+## Try the Saved CNN
 
 You only need an image to make a prediction. The training dataset is optional for this step.
 
@@ -53,26 +53,26 @@ python ResNet_70_15_15/predict.py my_pokemon.png --checkpoint outputs/resnet18/b
 
 Training writes the best checkpoint, evaluation metrics and plots to `outputs/resnet18/`. The [prediction script](ResNet_70_15_15/predict.py) expects a ResNet checkpoint. Use the notebook for the custom CNN.
 
-## Results and comparability
+## Results and Comparability
 
 Both classifiers use the same [70/15/15 split](ResNet_70_15_15/splits.json) and a single view per test image. We verified every [CNN assignment](cnn_baseline_70_15_15/split.csv) against the ResNet-18 manifest. The split was generated with seed 42 and contains 4,762 training, 1,020 validation and 1,021 test images.
 
-| Test metric | CNN baseline (64 × 64) | ResNet-18 |
+| Test Metric | CNN baseline (64 × 64) | ResNet-18 |
 |---|---:|---:|
-| Top-1 accuracy | 71.99% | 94.71% |
-| Top-5 accuracy | 90.79% | 98.63% |
+| Top-1 Accuracy | 71.99% | 94.71% |
+| Top-5 Accuracy | 90.79% | 98.63% |
 | Macro F1 | 0.7072 | 0.9448 |
-| Correct predictions | 735 / 1,021 | 967 / 1,021 |
+| Correct Predictions | 735 / 1,021 | 967 / 1,021 |
 
 ResNet-18 correctly classified 232 more test images, a gap of 22.72 percentage points. This comparison measures the complete training pipelines. Architecture, pretraining, input resolution and augmentation all differ, so the gap cannot be attributed to any one factor.
 
 [CNN metrics](cnn_baseline_70_15_15/test_metrics.json) · [CNN learning curves](cnn_baseline_70_15_15/figures/learning_curves.png) · [CNN per-class scores](cnn_baseline_70_15_15/per_class.csv) · [ResNet-18 results](ResNet18_Results/)
 
-## Input resolution ablation
+## Input Resolution Ablation
 
 Would matching ResNet-18’s input resolution close the gap? We retrained the same CNN from scratch at 224 × 224 with seed 1214, the same split and the same 20-epoch training schedule. **The 64 × 64 CNN remains our baseline.**
 
-| CNN input | Top-1 accuracy | Top-5 accuracy | Macro F1 | Correct predictions |
+| CNN Input | Top-1 Accuracy | Top-5 Accuracy | Macro F1 | Correct Predictions |
 |---|---:|---:|---:|---:|
 | [64 × 64 baseline](Pokemon_CNN_Baseline.ipynb) | 71.99% | 90.79% | 0.7072 | 735 / 1,021 |
 | [224 × 224 ablation](Pokemon_CNN_224.ipynb) | 70.13% | 89.23% | 0.6924 | 716 / 1,021 |
