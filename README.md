@@ -2,13 +2,13 @@
 
 Can a compact convolutional network trained from scratch recognize Pokémon as well as a model pretrained on ImageNet? We explore this question with two PyTorch classifiers that rank **150 Pokémon classes** for each input image.
 
-[Try the CNN](#try-the-saved-cnn) · [Train ResNet-18](#train-resnet-18) · [Review the results](#results-and-comparability)
+[Try the CNN](#try-the-saved-cnn) · [Train ResNet-18](#train-resnet-18) · [Review the results](#results-and-comparability) · [Resolution ablation](#input-resolution-ablation)
 
 ![Ten labeled training examples showing a mix of Pokémon illustrations and scenes](cnn_baseline_70_15_15/figures/training_images.png)
 
 ## Models
 
-| | Custom CNN | ResNet-18 |
+| | CNN baseline (64 × 64) | ResNet-18 |
 |---|---|---|
 | Approach | Four convolutional blocks trained from scratch | Fine-tune an ImageNet-pretrained residual network |
 | RGB input | 64 × 64 | 224 × 224 |
@@ -57,7 +57,7 @@ Training writes the best checkpoint, evaluation metrics and plots to `outputs/re
 
 Both classifiers use the same [70/15/15 split](ResNet_70_15_15/splits.json) and a single view per test image. We verified every [CNN assignment](cnn_baseline_70_15_15/split.csv) against the ResNet-18 manifest. The split was generated with seed 42 and contains 4,762 training, 1,020 validation and 1,021 test images.
 
-| Test metric | Custom CNN | ResNet-18 |
+| Test metric | CNN baseline (64 × 64) | ResNet-18 |
 |---|---:|---:|
 | Top-1 accuracy | 71.99% | 94.71% |
 | Top-5 accuracy | 90.79% | 98.63% |
@@ -67,3 +67,16 @@ Both classifiers use the same [70/15/15 split](ResNet_70_15_15/splits.json) and 
 ResNet-18 correctly classified 232 more test images, a gap of 22.72 percentage points. This comparison measures the complete training pipelines. Architecture, pretraining, input resolution and augmentation all differ, so the gap cannot be attributed to any one factor.
 
 [CNN metrics](cnn_baseline_70_15_15/test_metrics.json) · [CNN learning curves](cnn_baseline_70_15_15/figures/learning_curves.png) · [CNN per-class scores](cnn_baseline_70_15_15/per_class.csv) · [ResNet-18 results](ResNet18_Results/)
+
+## Input resolution ablation
+
+Would matching ResNet-18’s input resolution close the gap? We retrained the same CNN from scratch at 224 × 224 with seed 1214, the same split and the same 20-epoch training schedule. **The 64 × 64 CNN remains our baseline.**
+
+| CNN input | Top-1 accuracy | Top-5 accuracy | Macro F1 | Correct predictions |
+|---|---:|---:|---:|---:|
+| [64 × 64 baseline](Pokemon_CNN_Baseline.ipynb) | 71.99% | 90.79% | 0.7072 | 735 / 1,021 |
+| [224 × 224 ablation](Pokemon_CNN_224.ipynb) | 70.13% | 89.23% | 0.6924 | 716 / 1,021 |
+
+The larger input yielded 19 fewer correct predictions, a drop of 1.86 percentage points. The difference was not statistically significant at the 5% level (two-sided exact McNemar test, *p* = 0.166). This single run provides no evidence that increasing resolution alone improves this CNN.
+
+[Study and paired predictions](cnn_224_seed1214/README.md) · [Validation curves](cnn_224_seed1214/figures/resolution_comparison.png) · [224 × 224 checkpoint](cnn_224_seed1214/best_cnn.pt)
