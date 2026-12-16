@@ -1,0 +1,41 @@
+PyTorch 2.15.0 on cpu | seed 1214
+6,803 unique inputs across 150 classes | original split seed 42
+train  4762  (70.0%)
+val    1020  (15.0%)
+test   1021  (15.0%)
+Training examples per class range from 18 to 46
+775,806 trainable parameters
+ 1 | train  3.19% | val  7.45% | val loss 4.311
+ 2 | train 12.94% | val 11.57% | val loss 4.705
+ 3 | train 21.34% | val 15.78% | val loss 4.460
+ 4 | train 30.16% | val 31.18% | val loss 2.855
+ 5 | train 37.88% | val 30.78% | val loss 2.755
+ 6 | train 45.07% | val 39.22% | val loss 2.404
+ 7 | train 51.13% | val 41.57% | val loss 2.296
+ 8 | train 55.27% | val 51.86% | val loss 1.916
+ 9 | train 60.81% | val 53.73% | val loss 1.795
+10 | train 65.10% | val 60.98% | val loss 1.553
+11 | train 69.91% | val 56.67% | val loss 1.644
+12 | train 71.92% | val 61.76% | val loss 1.474
+13 | train 76.75% | val 63.04% | val loss 1.414
+14 | train 79.19% | val 67.75% | val loss 1.273
+15 | train 81.08% | val 69.71% | val loss 1.207
+16 | train 83.77% | val 69.22% | val loss 1.212
+17 | train 85.11% | val 71.08% | val loss 1.171
+18 | train 86.46% | val 71.67% | val loss 1.155
+19 | train 87.34% | val 70.69% | val loss 1.150
+20 | train 87.51% | val 71.18% | val loss 1.147
+Training time (s) 1057.5731887919828
+Selected epoch 18 with 71.67% validation accuracy
+Top-1 accuracy       70.13%
+Top-5 accuracy       89.23%
+Macro F1             69.24%
+Macro recall         69.61%
+Majority accuracy    0.98%
+716 correct out of 1021
+True label: Weedle
+Lickitung          23.5%
+Primeape           20.4%
+Slowbro            15.3%
+Snorlax            14.1%
+Kangaskhan         3.5%
